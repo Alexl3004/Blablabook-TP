@@ -1,10 +1,13 @@
 <script>
   import { api } from "$lib/service/api.service";
+  import { page } from "$app/stores";
+  import { replaceState } from "$app/navigation";
   import CardBook from "$lib/components/CardBook.svelte";
 
   let books = $state([]);
   let loading = $state(true);
-  let currentFilter = $state("tous");
+  // Filtre initial lu dans l'URL (?statut=lu), pour les liens depuis l'accueil
+  const initialStatus = $page.url.searchParams.get("statut");
   let toast = $state(null);
   let toastTimeout = $state(null);
   let requestVersion = $state(0);
@@ -18,6 +21,10 @@
     { value: "lu", label: "Lu" },
     { value: "abandonné", label: "Abandonné" },
   ];
+
+  let currentFilter = $state(
+    filters.some((f) => f.value === initialStatus) ? initialStatus : "tous",
+  );
 
   $effect(() => {
     loadCollection();
@@ -49,6 +56,11 @@
   function handleFilterChange(filterValue) {
     requestVersion++;
     currentFilter = filterValue;
+    // Garde le filtre dans l'URL : lien partageable, retour arrière cohérent
+    const url = new URL(window.location.href);
+    if (filterValue === "tous") url.searchParams.delete("statut");
+    else url.searchParams.set("statut", filterValue);
+    replaceState(url, {});
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 

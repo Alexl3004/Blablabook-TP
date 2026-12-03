@@ -1,6 +1,7 @@
 <script>
   import { browser } from "$app/environment";
   import Carousel from "$lib/components/Carousel.svelte";
+  import Dashboard from "$lib/components/home/Dashboard.svelte";
   import { openAuth } from "$lib/stores/authModal.svelte.js";
 
   $: isLoggedIn = browser && localStorage.getItem("token") !== null;
@@ -59,6 +60,8 @@
         <span class="feature-action">Voir les suggestions&nbsp;<span aria-hidden="true">→</span></span>
       </a>
     </section>
+  {:else}
+    <Dashboard />
   {/if}
 
   <section class="suggestions" id="suggestions">
