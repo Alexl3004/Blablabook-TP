@@ -1,0 +1,744 @@
+/* Styles partagés de la page profil et de ses composants (lib/components/profil).
+   Tout est préfixé par .profil-container pour ne pas déborder sur le reste du site. */
+.profil-container .not-authenticated {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.profil-container .not-authenticated svg {
+  opacity: 0.4;
+}
+.profil-container .not-authenticated h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.profil-container .not-authenticated p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.profil-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.profil-container h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  font-family: var(--font-primary);
+  letter-spacing: 0.03em;
+  animation: fadeDown 0.5s ease both;
+}
+
+/* ── Messages ── */
+.profil-container .message {
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  animation: slideDown 0.35s ease;
+}
+.profil-container .message.success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  border: 1px solid var(--color-success-border);
+}
+.profil-container .message.error {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  border: 1px solid var(--color-error-border);
+}
+
+/* ── Spinners ── */
+.profil-container .loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+}
+.profil-container .spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--color-secondary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+.profil-container .spinner-sm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+/* ── Sections ── */
+.profil-container .section {
+  background: var(--color-primary);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.profil-container .section:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+.profil-container .section-danger {
+  border: 1.5px solid var(--color-danger);
+}
+.profil-container .section h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  border-bottom: 2px solid var(--color-secondary);
+  padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Rows ── */
+.profil-container .info-row {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  gap: 0.35rem;
+}
+.profil-container .info-row:last-child {
+  border-bottom: none;
+}
+.profil-container .label {
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+.profil-container .value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.profil-container .value {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* ── Boutons ── */
+.profil-container .btn-edit,
+.profil-container .btn-validate,
+.profil-container .btn-cancel-soft,
+.profil-container .btn-primary,
+.profil-container .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.2s;
+}
+
+.profil-container .btn-edit {
+  padding: 0.3rem 0.65rem;
+  border: 1.5px solid var(--color-secondary);
+  background: transparent;
+  font-size: 0.78rem;
+  box-shadow: none;
+}
+.profil-container .btn-edit:hover {
+  background: var(--color-secondary);
+  transform: translateY(-1px);
+}
+
+.profil-container .btn-validate {
+  padding: 0.45rem 1.1rem;
+  border: none;
+  background: var(--color-danger);
+  font-size: 0.82rem;
+  box-shadow: var(--shadow-btn);
+}
+.profil-container .btn-validate:hover:not(:disabled) {
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-1px);
+}
+.profil-container .btn-validate:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.profil-container .btn-cancel-soft {
+  padding: 0.45rem 1.1rem;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-white);
+  font-size: 0.82rem;
+  box-shadow: none;
+}
+.profil-container .btn-cancel-soft:hover {
+  background: var(--color-bg);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.profil-container .btn-primary {
+  padding: 0.7rem 1.4rem;
+  border: none;
+  background: var(--color-danger);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-btn);
+  align-self: flex-start;
+  min-height: 44px;
+}
+.profil-container .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-btn-hover);
+}
+.profil-container .btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.profil-container .btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.profil-container .btn-danger {
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid var(--color-danger);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-btn);
+  min-height: 44px;
+}
+.profil-container .btn-danger:hover:not(:disabled) {
+  background: var(--color-danger-hover-bg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-btn-hover);
+}
+.profil-container .btn-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Formulaires inline ── */
+.profil-container .inline-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  animation: fadeIn 0.25s ease;
+}
+.profil-container .inline-form > input {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--color-secondary);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  background: var(--color-white);
+  transition: box-shadow 0.2s;
+  box-sizing: border-box;
+}
+.profil-container .inline-form > input:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.profil-container .email-form {
+  flex-direction: column;
+}
+
+.profil-container .inline-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+}
+.profil-container .inline-fields .field {
+  position: relative;
+}
+.profil-container .inline-fields input {
+  width: 100%;
+  padding: 0.5rem 2rem 0.5rem 0.7rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--font-size-sm);
+  background: var(--color-white);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.profil-container .inline-fields input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: var(--focus-ring);
+}
+.profil-container .inline-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+/* ── Icônes validation ── */
+.profil-container .field-icon {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem;
+  font-weight: 700;
+  pointer-events: none;
+  animation: popIn 0.2s ease;
+}
+.profil-container .field-icon.ok {
+  color: var(--color-success-text);
+}
+.profil-container .field-icon.ko {
+  color: var(--color-error-text);
+}
+.profil-container .error-msg {
+  font-size: 0.75rem;
+  color: var(--color-error-text);
+  font-weight: 600;
+  animation: fadeIn 0.2s ease;
+}
+.profil-container .field.has-error input {
+  border-color: var(--color-error-text);
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
+}
+.profil-container .field.has-success input {
+  border-color: var(--color-success-text);
+  box-shadow: 0 0 0 3px rgba(111, 207, 138, 0.12);
+}
+
+/* ── Inputs ── */
+.profil-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.profil-container .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.profil-container label {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.profil-container .required {
+  color: var(--color-error-text);
+  margin-left: 2px;
+}
+
+.profil-container .input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.profil-container .input-wrapper input {
+  flex: 1;
+  padding-right: 2.8rem;
+}
+.profil-container .field-placeholder {
+  height: 46px;
+  border-radius: var(--radius);
+  background: var(--color-placeholder);
+  animation: pulse 1.2s ease infinite;
+}
+
+.profil-container input {
+  padding: 0.7rem 0.75rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--font-size-base);
+  background: var(--color-white);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.profil-container input::placeholder {
+  opacity: 0.6;
+}
+.profil-container input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: var(--focus-ring);
+  transform: translateY(-1px);
+}
+
+.profil-container .toggle-pwd {
+  position: absolute;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  box-shadow: none;
+  opacity: 0.55;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+.profil-container .toggle-pwd:hover {
+  opacity: 1;
+  transform: scale(1.15);
+  box-shadow: none;
+  background: none;
+}
+
+/* ── Jauge mot de passe ── */
+.profil-container .strength-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.profil-container .strength-track {
+  flex: 1;
+  height: 6px;
+  background: var(--color-border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.profil-container .strength-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+.profil-container .strength-fill.very-weak {
+  background: #e74c3c;
+}
+.profil-container .strength-fill.weak {
+  background: #e67e22;
+}
+.profil-container .strength-fill.medium {
+  background: #f1c40f;
+}
+.profil-container .strength-fill.good {
+  background: #a8b400;
+}
+.profil-container .strength-fill.strong {
+  background: var(--color-secondary);
+}
+.profil-container .strength-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 70px;
+  text-align: right;
+}
+.profil-container .strength-label.very-weak {
+  color: #e74c3c;
+}
+.profil-container .strength-label.weak {
+  color: #e67e22;
+}
+.profil-container .strength-label.medium {
+  color: #c8960c;
+}
+.profil-container .strength-label.good {
+  color: #a8b400;
+}
+.profil-container .strength-label.strong {
+  color: var(--color-accent-text);
+}
+
+/* ── Règles mot de passe ── */
+.profil-container .pwd-rules {
+  list-style: none;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.profil-container .pwd-rules li {
+  font-size: 0.78rem;
+  opacity: 0.55;
+  transition:
+    color 0.25s,
+    opacity 0.25s,
+    transform 0.2s;
+}
+.profil-container .pwd-rules li.ok {
+  color: var(--color-success-text);
+  opacity: 1;
+  font-weight: 600;
+  transform: translateX(3px);
+}
+
+.profil-container .delete-warning {
+  font-size: var(--font-size-sm);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* ── Modale ── */
+.profil-container .modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease;
+}
+.profil-container .modal {
+  background: var(--color-primary);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+}
+.profil-container .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 2px solid var(--color-secondary);
+}
+.profil-container .modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  padding: 0;
+}
+.profil-container .modal-close {
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  opacity: 0.55;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  display: flex;
+}
+.profil-container .modal-close:hover {
+  opacity: 1;
+  transform: scale(1.15);
+  box-shadow: none;
+  background: none;
+}
+.profil-container .modal-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.profil-container .modal-warning {
+  font-size: var(--font-size-sm);
+  margin: 0 0 1.25rem;
+  line-height: 1.6;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--color-secondary);
+}
+.profil-container .modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.profil-container .fade-in {
+  animation: fadeIn 0.45s ease both;
+}
+
+/* ── Responsive ── */
+@media (min-width: 1024px) {
+  .profil-container {
+    max-width: 700px;
+    padding: 2.5rem;
+  }
+  .profil-container h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+  }
+  .profil-container .section {
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius-lg);
+  }
+  .profil-container .section h3 {
+    font-size: 1.2rem;
+  }
+  .profil-container form {
+    gap: 1.25rem;
+  }
+  .profil-container input {
+    padding: 0.85rem 1rem;
+  }
+  .profil-container .btn-primary {
+    padding: 0.85rem 2rem;
+    font-size: var(--font-size-base);
+  }
+}
+@media (max-width: 700px) {
+  .profil-container {
+    max-width: 500px;
+    padding: 0.5rem;
+  }
+  .profil-container h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .profil-container .section {
+    padding: 1rem;
+  }
+  .profil-container .btn-primary,
+.profil-container .btn-danger {
+    width: fit-content;
+    align-self: stretch;
+  }
+  .profil-container .value-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .profil-container .modal-actions {
+    flex-direction: column;
+  }
+  .profil-container .modal {
+    border-radius: var(--radius);
+  }
+}
+@media (max-width: 480px) {
+  .profil-container {
+    max-width: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profil-container .fade-in,
+.profil-container .message,
+.profil-container .error-msg,
+.profil-container h2,
+.profil-container .inline-form,
+.profil-container .modal-overlay,
+.profil-container .modal {
+    animation: none;
+  }
+  .profil-container .strength-fill {
+    transition: none;
+  }
+  .profil-container input:focus,
+.profil-container .section:hover {
+    transform: none;
+  }
+  .profil-container .field-placeholder {
+    animation: none;
+    opacity: 0.5;
+  }
+}
