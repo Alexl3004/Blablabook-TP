@@ -6,7 +6,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Déployé_sur-Vercel-000000?logo=vercel&logoColor=white)
 
-**Blablabook** est une application web de gestion de bibliothèque personnelle et sociale : [DÉCRIRE EN 1-2 PHRASES : à qui elle s'adresse et le problème qu'elle résout. Ex. « Les lecteurs peuvent cataloguer leurs livres, suivre leurs lectures et partager leurs avis. »]
+**Blablabook** est une application web de gestion de bibliothèque personnelle et sociale : les lecteurs explorent un catalogue de plus de 25 000 livres, constituent leur collection et suivent l'avancement de leurs lectures.
 
 **Démo en ligne : [blablabook-tp.vercel.app](https://blablabook-tp.vercel.app)**
 
@@ -14,9 +14,28 @@
 
 ## Fonctionnalités
 
-- Inscription et connexion sécurisées
-- Gestion de la bibliothèque (ajout, modification, suppression de livres)
-- Recherche et filtrage des livres
+### Catalogue et recherche
+
+- Catalogue paginé, trié par « Plus récents » ou par titre (A-Z / Z-A, ponctuation de tête ignorée)
+- Recherche par titre ou auteur avec suggestions pendant la frappe (couverture, auteur, année), utilisable au clavier
+- Page de résultats avec le nombre de livres trouvés et des conseils quand rien ne correspond
+- Fiche détaillée de chaque livre (couverture, auteur, année, résumé)
+- Suggestions de livres renouvelées à chaque visite (carrousel)
+
+### Espace personnel
+
+- Inscription et connexion sécurisées, sans quitter la page en cours
+- Collection personnelle avec 5 statuts : à lire, en cours, lu, en pause, abandonné
+- Accueil connecté en tableau de bord : compteurs par statut, « Continuer ma lecture » (marquer comme lu en un clic) et « Ma pile à lire » (« Je commence »)
+- Collection filtrable par statut, filtre conservé dans l'URL (`/collection?statut=lu`)
+- Profil : modification du pseudo, de l'email et du mot de passe (jauge de robustesse), suppression du compte
+
+### Interface et accessibilité
+
+- Design responsive, du mobile au grand écran (grilles en pleine largeur)
+- Cartes fantômes pendant les chargements
+- Contrastes conformes WCAG 2.2 AA et focus clavier visible
+- Bandeau signalant le caractère démonstratif du site
 
 ---
 
@@ -25,7 +44,7 @@
 | Couche              | Technologies                         |
 | ------------------- | ------------------------------------ |
 | **Frontend**        | Svelte, Vite                         |
-| **Backend**         | Node.js, [Express / autre], API REST |
+| **Backend**         | Node.js, Express, Sequelize, API REST |
 | **Base de données** | PostgreSQL                           |
 | **Infrastructure**  | Docker, Docker Compose               |
 | **Déploiement**     | Vercel                               |
@@ -46,7 +65,7 @@ Blablabook-TP/
 | Service             | Conteneur             | Port   | Image / Runtime                 |
 | ------------------- | --------------------- | ------ | ------------------------------- |
 | **API**             | `blablabook-api`      | `3000` | Node.js 24-alpine               |
-| **Client**          | `blablabook-client`   | `4173` | Node.js 24-alpine (Svelte/Vite) |
+| **Client**          | `blablabook-client`   | `5173` | Node.js 24-alpine (Svelte/Vite) |
 | **Base de données** | `blablabook-database` | `5432` | PostgreSQL 18-alpine            |
 
 ### Modèle de données
@@ -84,7 +103,7 @@ Blablabook-TP/
    ```
 
 4. **Accéder à l'application**
-   - Client : <http://localhost:4173>
+   - Client : <http://localhost:5173>
    - API : <http://localhost:3000>
 
 Pour arrêter les services : `docker compose down`
@@ -117,14 +136,21 @@ npm run dev
 
 La liste complète des routes est disponible ici : [Liste des routes](docs/Modelisation/Liste%20des%20routes.md).
 
-| Méthode | Route                | Description       | Auth |
-| ------- | -------------------- | ----------------- | ---- |
-| `POST`  | `/api/auth/register` | Créer un compte   | ❌   |
-| `POST`  | `/api/auth/login`    | Se connecter      | ❌   |
-| `GET`   | `/api/books`         | Lister les livres | ✅   |
-| `POST`  | `/api/books`         | Ajouter un livre  | ✅   |
-
-> Remplace ces exemples par les routes principales de ton projet.
+| Méthode  | Route                  | Description                                                            | Auth |
+| -------- | ---------------------- | ---------------------------------------------------------------------- | ---- |
+| `POST`   | `/auth/register`       | Créer un compte                                                        | ❌   |
+| `POST`   | `/auth/login`          | Se connecter (renvoie un JWT)                                          | ❌   |
+| `GET`    | `/book`                | Lister les livres (`page`, `limit`, `order` : `recent`, `A-Z`, `Z-A`)  | ❌   |
+| `GET`    | `/book/search`         | Rechercher par titre ou auteur (`q`, `limit` optionnel)                | ❌   |
+| `GET`    | `/book/random`         | 20 livres au hasard                                                    | ❌   |
+| `GET`    | `/book/:id`            | Détail d'un livre                                                      | ❌   |
+| `GET`    | `/collection`          | Ma collection (`status` optionnel)                                     | ✅   |
+| `POST`   | `/book/:id/collection` | Ajouter un livre à ma collection                                       | ✅   |
+| `PATCH`  | `/book/:id/collection` | Changer le statut d'un livre                                           | ✅   |
+| `DELETE` | `/book/:id/collection` | Retirer un livre de ma collection                                      | ✅   |
+| `GET`    | `/user/me`             | Mon profil                                                             | ✅   |
+| `PATCH`  | `/user/me`             | Modifier mon profil                                                    | ✅   |
+| `DELETE` | `/user/me`             | Supprimer mon compte                                                   | ✅   |
 
 ---
 

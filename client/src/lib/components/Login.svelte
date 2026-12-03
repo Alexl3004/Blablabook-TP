@@ -97,6 +97,13 @@
 <div class="auth-container">
   <h2>{isLogin ? "Se connecter" : "Créer un compte"}</h2>
 
+  {#if !isLogin}
+    <p class="demo-note">
+      Site de démonstration : utilisez une adresse et un mot de passe de test,
+      pas vos identifiants habituels.
+    </p>
+  {/if}
+
   <form
     onsubmit={(e) => {
       e.preventDefault();
@@ -271,6 +278,15 @@
 </div>
 
 <style>
+  .demo-note {
+    margin: -0.5rem 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius);
+    background: rgba(243, 197, 168, 0.08);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
   .auth-container h2 {
     margin-top: 0;
     text-align: center;
