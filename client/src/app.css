@@ -36,7 +36,9 @@ html {
   --color-overlay: rgba(0, 0, 0, 0.65);
   --color-surface: rgba(233, 228, 219, 0.05);
   --color-placeholder: rgba(233, 228, 219, 0.07);
-  --focus-ring: 0 0 0 3px var(--color-focus);
+  /* Focus des champs : bordure claire (4.6:1, suffisant pour la repérer) + halo discret */
+  --focus-border: rgba(243, 197, 168, 0.6);
+  --focus-ring: 0 0 0 3px rgba(243, 197, 168, 0.14);
 
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -97,11 +99,12 @@ button:hover {
   outline-offset: 3px;
 }
 
-/* Les champs ont déjà leur anneau (box-shadow --focus-ring) : on évite le double contour */
+/* Les champs : bordure éclaircie + halo doux, plus discret que le contour des boutons et liens */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: none;
+  border-color: var(--focus-border);
   box-shadow: var(--focus-ring);
 }
 

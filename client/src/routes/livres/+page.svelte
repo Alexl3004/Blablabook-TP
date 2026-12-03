@@ -165,9 +165,10 @@
     transition: border-color 0.2s;
   }
 
-  select:focus {
+  select:focus-visible {
     outline: none;
-    border-color: var(--color-secondary);
+    border-color: var(--focus-border);
+    box-shadow: var(--focus-ring);
   }
 
   .grid {

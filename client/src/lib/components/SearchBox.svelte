@@ -233,9 +233,17 @@
     box-shadow: var(--shadow);
   }
 
-  .search:focus-within {
-    border-color: var(--color-secondary);
+  /* Un seul indicateur : la pilule quand on tape dans le champ.
+     Le bouton loupe garde son propre contour quand il a le focus. */
+  .search:has(.search-input:focus) {
+    border-color: var(--focus-border);
     box-shadow: var(--focus-ring);
+  }
+
+  .search-input:focus,
+  .search-input:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .search-input {

@@ -314,7 +314,7 @@
 
   input:focus {
     outline: none;
-    border-color: var(--color-secondary);
+    border-color: var(--focus-border);
     box-shadow: var(--focus-ring);
   }
 

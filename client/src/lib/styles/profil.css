@@ -299,7 +299,7 @@
 }
 .profil-container .inline-fields input:focus {
   outline: none;
-  border-color: var(--color-secondary);
+  border-color: var(--focus-border);
   box-shadow: var(--focus-ring);
 }
 .profil-container .inline-actions {
@@ -396,7 +396,7 @@
 }
 .profil-container input:focus {
   outline: none;
-  border-color: var(--color-secondary);
+  border-color: var(--focus-border);
   box-shadow: var(--focus-ring);
   transform: translateY(-1px);
 }
