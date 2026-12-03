@@ -69,7 +69,8 @@
           localStorage.setItem("token", response.token);
           if (onSuccess) onSuccess(response.token);
           showToast("Connecté !", "success");
-          window.location.href = "/";
+          // Reste sur la page en cours (fiche livre, catalogue…) au lieu de renvoyer à l'accueil
+          window.location.reload();
         }
       } else {
         const pwdError = validatePassword(password);
@@ -79,9 +80,10 @@
         response = await api.register({ name, email, password, confirm });
         if (response?.id) {
           showToast("Compte créé ! Vous pouvez vous connecter.", "success");
-          setTimeout(() => {
-            window.location.href = "/";
-          }, 2000);
+          // Bascule sur la connexion, email conservé, sans quitter la page
+          isLogin = true;
+          password = "";
+          confirm = "";
         }
       }
     } catch (err) {

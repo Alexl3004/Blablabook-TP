@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import { page } from "$app/stores";
   import { api } from "$lib/service/api.service";
+  import { cleanTitle, decodeEntities } from "$lib/utils/text.js";
+  import { openAuth } from "$lib/stores/authModal.svelte.js";
 
   let token =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -104,7 +106,7 @@
 </script>
 
 <svelte:head>
-  <title>{book?.title} / Blablabook</title>
+  <title>{book ? cleanTitle(book.title) : "Chargement…"} / Blablabook</title>
 </svelte:head>
 
 <main>
@@ -114,7 +116,7 @@
     {:else if book}
       <div class="col-left">
         <div class="cover-wrapper">
-          <img src={book.cover} alt={`Couverture de ${book.title}`} />
+          <img src={book.cover} alt={`Couverture de ${cleanTitle(book.title)}`} />
         </div>
 
         {#if token}
@@ -146,12 +148,29 @@
               </button>
             {/if}
           </div>
+        {:else}
+          <div class="collection-box guest-cta">
+            <p class="cta-title">Envie de le lire ?</p>
+            <p class="cta-text">
+              Ajoutez-le à votre collection et suivez votre lecture : à lire,
+              en cours, lu…
+            </p>
+            <button class="btn-primary" onclick={() => openAuth("register")}>
+              Ajouter à ma collection
+            </button>
+            <p class="cta-login">
+              Déjà inscrit·e ?
+              <button class="link-btn" onclick={() => openAuth("login")}>
+                Se connecter
+              </button>
+            </p>
+          </div>
         {/if}
       </div>
 
       <div class="col-right">
         <header class="book-header">
-          <h1>{book.title}</h1>
+          <h1>{cleanTitle(book.title)}</h1>
           <div class="meta-pills">
             <span class="pill author"
               ><strong>Auteur :</strong> {book.author}</span
@@ -165,7 +184,7 @@
         <article class="description">
           <h2>Résumé</h2>
           <div class="text-content">
-            <p>{book.description}</p>
+            <p>{decodeEntities(book.description)}</p>
           </div>
         </article>
       </div>
@@ -265,6 +284,49 @@
   .btn-secondary {
     background: var(--color-bg);
     border: 1px solid var(--color-border);
+  }
+
+  .guest-cta {
+    gap: 0.6rem;
+    text-align: center;
+  }
+
+  .cta-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .cta-text {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    opacity: 0.75;
+  }
+
+  .guest-cta .btn-primary {
+    min-height: 44px;
+  }
+
+  .cta-login {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .link-btn {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .link-btn:hover {
+    transform: none;
+    box-shadow: none;
+    color: var(--color-accent-text);
   }
 
   .remove-link {

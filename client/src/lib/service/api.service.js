@@ -43,8 +43,14 @@ async function randomBook() {
   return await httpRequester.get(`book/random`);
 }
 
-async function search(query) {
-  return await httpRequester.get(`book/search?q=${encodeURIComponent(query)}`);
+/**
+ * @param {string} query
+ * @param {{ limit?: number }} [options] limit : nombre max de résultats (suggestions)
+ */
+async function search(query, { limit } = {}) {
+  const params = new URLSearchParams({ q: query });
+  if (limit) params.set("limit", limit);
+  return await httpRequester.get(`book/search?${params}`);
 }
 
 async function getBookById(id) {

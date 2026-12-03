@@ -1,6 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import CardBook from "./CardBook.svelte";
+  import CardSkeleton from "./CardSkeleton.svelte";
   import { api } from "$lib/service/api.service.js";
   import { cubicOut } from "svelte/easing";
   import { flip } from "svelte/animate";
@@ -9,6 +10,7 @@
   let index = $state(0);
   let visibleCount = $state(5);
   let direction = $state(1); // 1 = droite, -1 = gauche
+  let loading = $state(true);
 
   function getVisibleCount() {
     if (typeof window === "undefined") return 5;
@@ -93,14 +95,16 @@
   }
 
   onMount(async () => {
+    updateVisibleCount();
+    window.addEventListener("resize", updateVisibleCount);
     try {
       const res = await api.randomBook();
       books = res || [];
     } catch (err) {
       console.error("ERREUR API =", err);
+    } finally {
+      loading = false;
     }
-    updateVisibleCount();
-    window.addEventListener("resize", updateVisibleCount);
     interval = setInterval(next, 7000);
   });
 
@@ -112,7 +116,17 @@
   });
 </script>
 
-{#if books.length > 0}
+{#if loading}
+  <section class="carousel-container" aria-label="Chargement des suggestions" aria-busy="true">
+    <div class="carousel-viewport">
+      <div class="slides-container">
+        {#each Array(visibleCount) as _, i (i)}
+          <div class="slide-wrapper"><CardSkeleton /></div>
+        {/each}
+      </div>
+    </div>
+  </section>
+{:else if books.length > 0}
   <section
     class="carousel-container"
     aria-label="Carousel de livres"

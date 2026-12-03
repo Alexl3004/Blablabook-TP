@@ -1,21 +1,19 @@
 <script>
   import { browser } from "$app/environment";
-  import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import Login from "./Login.svelte";
+  import SearchBox from "./SearchBox.svelte";
+  import { authModal } from "$lib/stores/authModal.svelte.js";
   import Logo from "$lib/assets/Blablabook.svg?raw";
 
   let currentPath = $derived($page.url.pathname);
   let showLogoutConfirm = $state(false);
-  let showAuth = $state(false);
-  let authMode = $state("login");
   let token = $state(browser ? localStorage.getItem("token") : null);
   let isMenuOpen = $state(false);
-  let searchQuery = $state("");
 
   function handleLoginSuccess(newToken) {
     token = newToken;
-    showAuth = false;
+    authModal.open = false;
     isMenuOpen = false;
   }
 
@@ -27,18 +25,6 @@
     window.location.href = "/";
   }
 
-  function search() {
-    const q = searchQuery.trim();
-    if (!q) return;
-    isMenuOpen = false;
-    const targetUrl = `/search?q=${encodeURIComponent(q)}`;
-    searchQuery = "";
-    goto(targetUrl, { invalidateAll: true });
-  }
-
-  function handleEnter(e) {
-    if (e.key === "Enter") search();
-  }
 </script>
 
 <header>
@@ -49,34 +35,8 @@
       </a>
 
       <div class="desktop-nav">
-        <div class="search">
-          <input
-            type="text"
-            class="search-input"
-            placeholder="Rechercher un livre..."
-            bind:value={searchQuery}
-            onkeydown={handleEnter}
-          />
-          <button class="search-btn" onclick={search} aria-label="Rechercher">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" /><line
-                x1="21"
-                y1="21"
-                x2="16.65"
-                y2="16.65"
-              />
-            </svg>
-          </button>
+        <div class="desktop-search">
+          <SearchBox id="search-desktop" />
         </div>
 
         {#if !token}
@@ -84,15 +44,15 @@
           <button
             class="auth-button"
             onclick={() => {
-              authMode = "login";
-              showAuth = true;
+              authModal.mode = "login";
+              authModal.open = true;
             }}>Connexion</button
           >
           <button
             class="auth-button"
             onclick={() => {
-              authMode = "register";
-              showAuth = true;
+              authModal.mode = "register";
+              authModal.open = true;
             }}>Inscription</button
           >
         {:else}
@@ -137,32 +97,12 @@
       class:is-open={isMenuOpen}
       aria-hidden={!isMenuOpen}
     >
-      <div class="search mobile-search">
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Rechercher un livre..."
-          bind:value={searchQuery}
-          onkeydown={handleEnter}
-          tabindex={isMenuOpen ? 0 : -1}
-        />
-        <button class="search-btn" onclick={search} aria-label="Rechercher">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </button>
-      </div>
+      <SearchBox
+        id="search-mobile"
+        inline
+        tabindex={isMenuOpen ? 0 : -1}
+        onNavigate={() => (isMenuOpen = false)}
+      />
 
       {#if !token}
         <a
@@ -173,16 +113,16 @@
         <button
           class="mobile-btn"
           onclick={() => {
-            authMode = "login";
-            showAuth = true;
+            authModal.mode = "login";
+            authModal.open = true;
             isMenuOpen = false;
           }}>Connexion</button
         >
         <button
           class="mobile-btn"
           onclick={() => {
-            authMode = "register";
-            showAuth = true;
+            authModal.mode = "register";
+            authModal.open = true;
             isMenuOpen = false;
           }}>Inscription</button
         >
@@ -210,10 +150,10 @@
   </nav>
 </header>
 
-{#if showAuth}
-  <div class="overlay" onclick={() => (showAuth = false)} role="none"></div>
+{#if authModal.open}
+  <div class="overlay" onclick={() => (authModal.open = false)} role="none"></div>
   <div class="auth-modal">
-    <Login isLogin={authMode === "login"} onSuccess={handleLoginSuccess} />
+    <Login isLogin={authModal.mode === "login"} onSuccess={handleLoginSuccess} />
   </div>
 {/if}
 
@@ -276,73 +216,8 @@
   }
 
   /* ── Recherche ── */
-  .search {
-    display: flex;
-    align-items: center;
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 50px;
-    padding: 2px 6px 2px 18px;
-    max-width: 350px;
-    box-shadow: 0 0 0 2px var(--color-border);
-    transition:
-      box-shadow var(--transition-base),
-      border-color var(--transition-base);
-  }
-
-  .search:hover {
-    box-shadow: var(--shadow);
-  }
-
-  .search:focus-within {
-    border-color: var(--color-secondary);
-    box-shadow: var(--focus-ring);
-  }
-
-  .search-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 10px 0;
-    font-size: 0.95rem;
-    background: transparent;
-    color: var(--color-text);
-  }
-
-  .search-input::placeholder {
-    color: var(--color-text);
-    opacity: 0.4;
-    transition: opacity var(--transition-base);
-  }
-
-  .search-input:focus::placeholder {
-    opacity: 0.2;
-  }
-
-  .search-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: none;
-    box-shadow: none;
-    margin-left: 8px;
-  }
-
-  .search-btn:hover {
-    transform: scale(1.05);
-    background: var(--color-secondary);
-    box-shadow: none;
-  }
-
-  .search-btn:active {
-    transform: scale(0.95);
-  }
-
-  .mobile-search {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+  .desktop-search {
+    width: clamp(200px, 26vw, 350px);
   }
 
   /* ── Liens desktop ── */
@@ -451,16 +326,13 @@
   }
 
   .mobile-drawer.is-open {
-    max-height: 480px;
+    max-height: min(820px, calc(100dvh - 80px));
+    overflow-y: auto;
     opacity: 1;
     padding: 0.75rem 1rem 1.25rem;
     border-top: 1px solid var(--color-border);
   }
 
-  .mobile-drawer .search-input {
-    width: 100%;
-    box-sizing: border-box;
-  }
 
   .mobile-link {
     display: block;
@@ -557,6 +429,17 @@
 
   /* ── Responsive ── */
   @media (max-width: 1100px) {
+    .desktop-nav {
+      gap: 0.75rem;
+    }
+    .auth-button {
+      padding: 0.5rem 0.8rem;
+    }
+  }
+
+  /* Bascule vers le menu burger : le logo, la recherche (200px min) et les liens
+     tiennent sur une ligne jusqu'à cette largeur, même connecté */
+  @media (max-width: 880px) {
     .desktop-nav {
       display: none;
     }

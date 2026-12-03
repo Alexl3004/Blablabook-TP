@@ -116,7 +116,7 @@
   .browse-link {
     display: inline-block;
     margin-top: 1rem;
-    color: var(--color-secondary);
+    color: var(--color-accent-text);
     font-weight: 700;
     text-decoration: none;
     background-color: var(--color-white);

@@ -2,9 +2,19 @@ html {
   font-size: 16px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 :root {
   --color-primary: #18161f;
-  --color-secondary: #8f2c1b;
+  --color-secondary: #8f2c1b; /* fonds (boutons, bordures) : texte clair dessus = 6.5:1 */
+  /* Accent en couleur de texte sur fond sombre : 5.1:1 minimum (le #8f2c1b ne fait que 2.1:1) */
+  --color-accent-text: #e0704f;
+  /* Couleur des indicateurs de focus clavier : très contrastée sur tous les fonds sombres */
+  --color-focus: #f3c5a8;
   --color-text: #e9e4db;
   --color-bg: #221e2c;
   --color-white: #1c1a24;
@@ -26,11 +36,14 @@ html {
   --color-overlay: rgba(0, 0, 0, 0.65);
   --color-surface: rgba(233, 228, 219, 0.05);
   --color-placeholder: rgba(233, 228, 219, 0.07);
-  --focus-ring: 0 0 0 3px rgba(85, 18, 16, 0.4);
+  --focus-ring: 0 0 0 3px var(--color-focus);
 
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.25rem;
+
+  /* Marge latérale des pages en grille (catalogue, recherche, collection) */
+  --page-gutter: clamp(10px, 3vw, 2.5rem);
 
   --radius: 8px;
   --radius-lg: 20px;
@@ -75,4 +88,32 @@ button {
 button:hover {
   box-shadow: var(--shadow-btn-hover);
   transform: translateY(-1px);
+}
+
+/* ── Focus clavier ──
+   Anneau clair visible sur tous les fonds, uniquement à la navigation clavier (:focus-visible) */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Les champs ont déjà leur anneau (box-shadow --focus-ring) : on évite le double contour */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

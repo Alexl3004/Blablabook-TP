@@ -1,12 +1,13 @@
 <script>
   import { api } from "$lib/service/api.service";
   import CardBook from "$lib/components/CardBook.svelte";
+  import CardSkeleton from "$lib/components/CardSkeleton.svelte";
 
   let books = $state([]);
   let currentPage = $state(1);
   let totalPages = $state(0);
   let limit = $state(30);
-  let order = $state("A-Z");
+  let order = $state("recent");
   let loading = $state(true);
 
   // Re-fetch automatique
@@ -46,6 +47,7 @@
     <div class="group">
       <label for="order">Trier :</label>
       <select id="order" bind:value={order} onchange={handleFilterChange}>
+        <option value="recent">Plus récents</option>
         <option value="A-Z">Titre (A-Z)</option>
         <option value="Z-A">Titre (Z-A)</option>
       </select>
@@ -63,7 +65,11 @@
   </div>
 
   {#if loading}
-    <p class="loading">Chargement du catalogue...</p>
+    <div class="grid" aria-busy="true" aria-label="Chargement du catalogue">
+      {#each Array(limit) as _, i (i)}
+        <div class="card-wrapper"><CardSkeleton /></div>
+      {/each}
+    </div>
   {:else if books.length === 0}
     <div class="empty">
       <p>Aucun livre trouvé dans le catalogue.</p>
@@ -129,7 +135,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    margin: 2.5rem;
+    margin: 2.5rem var(--page-gutter);
     flex-wrap: wrap;
   }
 
@@ -167,10 +173,8 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-width: 1200px;
-    margin: 0 auto;
     gap: 1.5rem 1rem;
-    padding: 0 20px;
+    padding: 0 var(--page-gutter);
   }
 
   .card-wrapper {
@@ -223,7 +227,6 @@
     font-size: 0.95rem;
   }
 
-  .loading,
   .empty {
     text-align: center;
     padding: 4rem;
@@ -234,7 +237,6 @@
   /* --- RESPONSIVE --- */
   @media (max-width: 1200px) {
     .grid {
-      max-width: 900px;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     }
   }
@@ -259,7 +261,6 @@
       font-size: 0.8rem;
     }
     .grid {
-      max-width: 600px;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 1rem;
     }
@@ -279,8 +280,7 @@
     }
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      max-width: 100%;
-      padding: 0 10px;
+      padding: 0 var(--page-gutter);
     }
     .pagination-btn {
       padding: 0.6rem;

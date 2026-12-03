@@ -1,6 +1,7 @@
 <script>
   import { api } from "$lib/service/api.service";
   import CardBook from "$lib/components/CardBook.svelte";
+  import CardSkeleton from "$lib/components/CardSkeleton.svelte";
   import { page } from "$app/stores"; 
 
   let books = $state([]);
@@ -33,28 +34,45 @@
 </script>
 
 <svelte:head>
-  <title>{query} Blablabook</title>
+  <title>{query ? `Recherche « ${query} »` : "Recherche"} / Blablabook</title>
 </svelte:head>
 <section aria-labelledby="search-title">
   <div class="title-container">
     {#if !query}
-      <h2 id="search-title">Recherche vide</h2>
+      <h2 id="search-title">Recherche</h2>
     {:else}
-      <h2 id="search-title">Résultats pour "{query}"</h2>
+      <h2 id="search-title">Résultats pour « {query} »</h2>
     {/if}
   </div>
 
+  {#if query && !loading && books.length > 0}
+    <p class="result-count" role="status">
+      {books.length >= 100 ? "100+ livres trouvés" : `${books.length} livre${books.length > 1 ? "s" : ""} trouvé${books.length > 1 ? "s" : ""}`}
+    </p>
+  {/if}
+
   {#if loading}
-    <div class="status-message">Recherche en cours...</div>
+    <div class="grid" aria-busy="true" aria-label="Recherche en cours">
+      {#each Array(8) as _, i (i)}
+        <div class="card-wrapper"><CardSkeleton /></div>
+      {/each}
+    </div>
   {:else if !query}
     <div class="empty-state">
       <p>
-        Entrez un mot-clé dans la barre de recherche pour trouver des livres.
+        Tapez un titre ou un nom d'auteur dans la barre de recherche, en haut
+        de la page.
       </p>
+      <a href="/livres" class="browse-link">Explorer le catalogue</a>
     </div>
   {:else if books.length === 0}
-    <div class="empty-state">
-      <p>Aucun résultat trouvé pour votre recherche.</p>
+    <div class="empty-state" role="status">
+      <p class="empty-title">Aucun livre trouvé pour « {query} »</p>
+      <ul class="tips">
+        <li>Vérifiez l'orthographe</li>
+        <li>Essayez seulement le nom de famille de l'auteur</li>
+        <li>Utilisez moins de mots</li>
+      </ul>
       <a href="/livres" class="browse-link">Explorer le catalogue</a>
     </div>
   {:else}
@@ -94,10 +112,8 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-width: 1200px;
-    margin: 0 auto;
     gap: 2.5rem 1.2rem;
-    padding: 0 20px;
+    padding: 0 var(--page-gutter);
     justify-items: center;
   }
 
@@ -109,17 +125,42 @@
   }
 
   /* --- États --- */
-  .status-message,
+
   .empty-state {
     text-align: center;
     padding: 4rem 1rem;
-    opacity: 0.8;
+  }
+
+  /* Opacité sur le texte seulement : sur le conteneur, elle faisait tomber le lien sous 4.5:1 */
+  .empty-state p {
+    opacity: 0.85;
+  }
+
+  .result-count {
+    text-align: center;
+    margin: -0.5rem 0 1.5rem;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+
+  .empty-title {
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  .tips {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    opacity: 0.75;
   }
 
   .browse-link {
     display: inline-block;
     margin-top: 1rem;
-    color: var(--color-secondary);
+    color: var(--color-accent-text);
     font-weight: 700;
     text-decoration: none;
     background-color: var(--color-white);
@@ -138,14 +179,12 @@
   @media (max-width: 1500px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      max-width: 1100px;
     }
   }
 
   @media (max-width: 1000px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      max-width: 700px;
     }
     h2 {
       font-size: 1.8rem;
@@ -156,7 +195,6 @@
   @media (max-width: 700px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      max-width: 500px;
       gap: 1.5rem 1rem;
     }
     h2 {
@@ -167,8 +205,7 @@
 
   @media (max-width: 480px) {
     .grid {
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      max-width: 320px;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 1rem 0.8rem;
     }
     h2 {

@@ -213,10 +213,8 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    max-width: 1200px;
-    margin: 0 auto;
     gap: 2.5rem 1.2rem;
-    padding: 0 20px;
+    padding: 0 var(--page-gutter);
   }
 
   .card-wrapper {
@@ -278,7 +276,7 @@
   .browse-link {
     display: inline-block;
     margin-top: 1rem;
-    color: var(--color-secondary);
+    color: var(--color-accent-text);
     font-weight: 700;
     text-decoration: none;
     border: 2px solid transparent;
@@ -330,7 +328,6 @@
   @media (max-width: 1500px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      max-width: 1100px;
     }
     .filter-btn {
       padding: 0.5rem 1rem;
@@ -342,7 +339,6 @@
   @media (max-width: 1000px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      max-width: 700px;
     }
     .status-select {
       padding: 0.5rem;
@@ -363,7 +359,6 @@
   @media (max-width: 700px) {
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      max-width: 500px;
     }
     .filter-btn {
       padding: 0.5rem 1rem;
@@ -388,8 +383,7 @@
   }
   @media (max-width: 480px) {
     .grid {
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      max-width: 300px;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     }
     h2 {
       font-size: 1.6rem;

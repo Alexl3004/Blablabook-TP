@@ -1,6 +1,9 @@
 <script>
+  import { cleanTitle } from "$lib/utils/text.js";
+
   let { book } = $props();
   let isLoaded = $state(false);
+  let title = $derived(cleanTitle(book.title));
 </script>
 
 <article class="book-card">
@@ -12,7 +15,7 @@
 
       <img
         src={book.cover}
-        alt={book.title}
+        alt={title}
         loading="lazy"
         decoding="async"
         class:loaded={isLoaded}
@@ -28,7 +31,7 @@
     </div>
 
     <div class="card-content">
-      <h3 title={book.title}>{book.title}</h3>
+      <h3 {title}>{title}</h3>
       <p class="author">{book.author}</p>
     </div>
   </a>
@@ -134,14 +137,22 @@
   .skeleton {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.05),
-      transparent
-    );
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(233, 228, 219, 0.08),
+        transparent
+      ),
+      var(--color-placeholder);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
   }
 
   @keyframes shimmer {
