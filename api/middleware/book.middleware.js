@@ -27,7 +27,7 @@ export const bookMiddleware = {
     const schemaPagination = Joi.object({
       page: Joi.number().integer().min(1).optional(),
       limit: Joi.number().integer().max(100).optional(),
-      order: Joi.string().valid("A-Z", "Z-A").optional().default("A-Z"),
+      order: Joi.string().valid("A-Z", "Z-A", "recent").optional().default("A-Z"),
     });
     const { error, value } = schemaPagination.validate(req.query);
 

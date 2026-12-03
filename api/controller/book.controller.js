@@ -8,12 +8,22 @@ export const bookController = {
   async all(req, res) {
     const page = req.query.page ? parseInt(req.query.page) : null;
     const limit = req.query.limit ? parseInt(req.query.limit) : null;
-    const order = req.query.order === "Z-A" ? "DESC" : "ASC";
+    // Tri sur le titre sans la ponctuation de tête (guillemets, tirets…),
+    // pour que `" Cher ami... "` soit classé à la lettre C et non en premier
+    const sortableTitle = sequelize.literal(
+      `regexp_replace("title", '^[^[:alnum:]]+', '')`,
+    );
+    const orders = {
+      "A-Z": [[sortableTitle, "ASC"]],
+      "Z-A": [[sortableTitle, "DESC"]],
+      recent: [
+        [sequelize.literal('"publish_year" DESC NULLS LAST')],
+        [sortableTitle, "ASC"],
+      ],
+    };
 
     const options = {
-      order: [["title", order]], // Tri par titre
-
-
+      order: orders[req.query.order] ?? orders["A-Z"],
     };
 
 // Active la pagination seulement si page + limit sont fournis
@@ -64,7 +74,14 @@ export const bookController = {
         Exemple : "j k rowling" devient "%j%k%rowling%" (ce qui matche avec "J. K. Rowling")
     */
     const flexibleSearch = `%${search.replace(/\s+/g, "%")}%`;
+    // `limit` optionnel (1-100) : l'autocomplétion du header n'a besoin que de quelques livres,
+    // et pas de leur résumé, pour une réponse légère
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 100, 1), 100);
+    const isSuggestion = limit < 100;
     const resultSearch = await Book.findAll({
+      attributes: isSuggestion
+        ? ["id", "title", "author", "cover", "publish_year"]
+        : undefined,
       where: {
         [Op.or]: [
           {
@@ -80,7 +97,16 @@ export const bookController = {
           },
         ],
       },
-      limit: 100, // Limite les résultats
+      // Les titres qui commencent par la recherche d'abord, puis les plus récents
+      order: [
+        [
+          sequelize.literal(
+            `CASE WHEN "title" ILIKE ${sequelize.escape(`${search.trim()}%`)} THEN 0 ELSE 1 END`,
+          ),
+        ],
+        ["publish_year", "DESC"],
+      ],
+      limit,
 
     });
     res.status(StatusCodes.OK).json(resultSearch);// Renvoie les résultats de la recherche.
